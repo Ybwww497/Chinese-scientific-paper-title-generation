@@ -82,6 +82,35 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | | | | | | | |
 
+## 分支与提交流程
+
+**不要直接往 main 推代码。** 每个功能在自己的分支上开发，通过 Pull Request 合并到 main。
+
+```bash
+# 1. 第一次：克隆仓库
+git clone https://github.com/Ybwww497/Chinese-scientific-paper-title-generation.git
+
+# 2. 每次开始一个新功能：从最新的 main 拉分支
+git checkout main
+git pull
+git checkout -b b/metric        # 命名：成员字母/功能，如 b/metric、c/bart、a/qwen-lora
+
+# 3. 写代码、提交、推送自己的分支
+git add .
+git commit -m "新增 ROUGE-L 评测脚本"
+git push -u origin b/metric
+
+# 4. 在 GitHub 上开 Pull Request 合并到 main，并在群里说一声
+```
+
+规则：
+- 一个功能一个分支，做完尽快合并，不要攒一大堆改动
+- 合并后删掉该分支；下一个功能从最新的 main 重新拉分支
+- 开始工作前先 `git pull`，减少冲突
+- 改了本文件的进度，和代码放在同一个 PR 里提交
+- 提交前确认没有误加数据、模型权重或密钥（`git status` 看一眼）
+- 在 Windows 上不要用 PowerShell 的 `echo ... >> 文件` 改文本文件：它会以 UTF-16 写入，把 UTF-8 文件弄乱，直接用编辑器修改
+
 ## 更新本文件的约定
 
 - 完成待办就打勾，并在“实验记录”里补结果
