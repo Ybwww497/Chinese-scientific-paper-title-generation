@@ -1,0 +1,36 @@
+# 验证集推理 + ROUGE-L 评分 (owner: A)
+# 零样本: python src/infer_vllm.py --config configs/infer_val.yaml --set run_name=val_zeroshot
+# 少样本: ... --set few_shot_k=3 --set run_name=val_fewshot3
+# LoRA:   ... --set adapter=outputs/qwen3b_lora_r16/adapter --set run_name=val_lora_r16
+# DPO:    ... --set base_model=outputs/qwen3b_dpo/merged --set run_name=val_dpo
+run_name: val_zeroshot
+seed: 42
+backend: vllm                 # vllm（快）| hf（支持 beam search，Windows 也能跑）
+
+base_model: Qwen/Qwen2.5-3B-Instruct
+adapter: null                 # LoRA 适配器目录；null = 不加载
+input_file: data/processed/val.jsonl
+output_dir: outputs/preds     # 结果在 outputs/preds/<run_name>/preds.jsonl 和 metrics.json
+submission_file: null
+max_samples: null
+
+max_source_tokens: 512
+few_shot_k: 0
+few_shot_file: data/processed/train.jsonl
+
+# 解码
+n: 1                          # 每篇摘要的候选数
+select: first                 # first | mbr（n>1 时选与其他候选最一致的）
+temperature: 0.0              # 0 = greedy
+top_p: 1.0
+max_new_tokens: 48
+repetition_penalty: 1.0
+num_beams: 1                  # 仅 hf 后端
+length_penalty: 1.0           # 仅 hf 后端，num_beams>1 时生效
+no_repeat_ngram_size: 0       # 仅 hf 后端
+batch_size: 16                # 仅 hf 后端
+
+# vLLM
+gpu_memory_utilization: 0.85  # 和别人共用显卡时调小，如 0.3
+max_model_len: 2048
+max_lora_rank: 64

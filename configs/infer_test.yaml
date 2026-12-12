@@ -1,0 +1,32 @@
+# 测试集推理 -> Kaggle 提交文件 (owner: A)
+# python src/infer_vllm.py --config configs/infer_test.yaml --set adapter=outputs/qwen3b_lora_r16/adapter
+# 提交前必须先跑 check_submission.py
+run_name: test_lora_r16
+seed: 42
+backend: vllm
+
+base_model: Qwen/Qwen2.5-3B-Instruct
+adapter: null
+input_file: data/raw/test.jsonl
+output_dir: outputs/preds
+submission_file: submissions/submission_lora_r16.csv   # 建议改名时带上日期
+max_samples: null
+
+max_source_tokens: 512
+few_shot_k: 0
+few_shot_file: data/processed/train.jsonl
+
+n: 1
+select: first
+temperature: 0.0
+top_p: 1.0
+max_new_tokens: 48
+repetition_penalty: 1.0
+num_beams: 1
+length_penalty: 1.0
+no_repeat_ngram_size: 0
+batch_size: 16
+
+gpu_memory_utilization: 0.85
+max_model_len: 2048
+max_lora_rank: 64
