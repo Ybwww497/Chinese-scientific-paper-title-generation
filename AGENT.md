@@ -4,8 +4,8 @@
 
 接手的人（组员或 AI 助手）先读这个文件。每完成一项、或者做出新决定，都在这里更新。
 
-- 最后更新：2026-12-11
-- 当前阶段：**准备阶段**。方案和分工已定，代码还没开始写
+- 最后更新：2026-12-12
+- 当前阶段：**编码阶段**。A 的训练 / 推理代码已写好并在 CPU 迷你模型上跑通；B、C 的部分待开始
 
 ## 关键日期
 
@@ -35,23 +35,53 @@
 
 依赖关系：B 的 `metric.py` 和验证集最先完成，A 和 C 都要用。DPO 的顺序是：A 的 LoRA 模型 → C 生成候选、构造偏好对 → A 做 DPO 训练。
 
+## 模块接口约定（改动前先在群里说）
+
+A 的脚本已经按下面的接口写好，B、C 按这个实现，合入后就能直接接上：
+
+| 模块 / 文件 | 负责人 | 接口 |
+| --- | --- | --- |
+| `src/metric.py` | B | `rouge_l(pred: str, ref: str) -> float`；`corpus_rouge_l(preds: list[str], refs: list[str]) -> float`（平均值）。规则：全角转半角、删空白和标点、按字符算 LCS 的 F1，空预测记 0 |
+| `src/postprocess.py` | B | `clean_title(text: str) -> str`：取第一行非空文本，去掉“标题：”前缀和首尾引号书名号 |
+| `data/processed/{train,val}.jsonl` | B | 从 `data/raw/train.jsonl` 按 seed=42 随机切约 5% 作验证集，字段不变（id, abstract, title） |
+| `data/pref/pref_pairs.jsonl` | C | 每行 `{"id", "abstract", "chosen", "rejected"}`；只用训练集构造；chosen 的 ROUGE-L 高于 rejected，过滤分差太小的 |
+| `src/prompts.py` | A | 提示模板，训练和推理共用。C 用 Qwen 生成候选、做解码对比时也要用它，不要另写模板 |
+
+在 B 的 `metric.py`、`postprocess.py` 合入之前，A 的脚本自动使用 `src/_fallback.py` 里的临时版本（日志会写明用的是哪个）。B 的版本合入并验证后，删除 `_fallback.py` 里对应的函数即可。
+
+C 生成候选可以直接用 A 的推理脚本，不用重写生成代码：
+
+```bash
+python src/infer_vllm.py --config configs/infer_val.yaml \
+    --set input_file=data/processed/train.jsonl --set adapter=outputs/qwen3b_lora_r16/adapter \
+    --set n=8 --set temperature=0.8 --set top_p=0.95 --set run_name=pref_candidates \
+    --set gpu_memory_utilization=0.3
+# 结果：outputs/preds/pref_candidates/preds.jsonl，每行有 candidates（8 个已清洗的候选）和 title（真实标题）
+# build_pref_data.py 读这个文件，用 metric.rouge_l 打分，输出 data/pref/pref_pairs.jsonl
+```
+
 ## 当前状态
 
 ### 已完成
 - [x] 选题：团队作业二（中文科技论文标题生成）
 - [x] 确定技术方案与分工（详见在线方案文档和 `团队作业二-方案与分工.docx`）
 - [x] 确定算力：正式实验用实验室 4090 48GB（K8S 容器）
-- [x] 建好本仓库，写好 README 和本文件
+- [x] 建好 GitHub 仓库（公开），写好 README 和本文件
+- [x] 【A】写好 `train_qwen_lora.py`、`train_dpo.py`、`infer_vllm.py` 及配置、`requirements.txt`、`.gitignore`
+  - 已在 CPU 上用随机初始化的迷你 Qwen 模型 + 假数据跑通全流程：LoRA 训练 → 验证集推理评分 → 测试集生成提交文件 → DPO 训练 → 合并模型推理
+  - 还没在 4090 上用真实数据跑过；vLLM 后端没有测过（测试环境无 GPU，只测了 HF 后端）
 
 ### 进行中 / 待办
-- [ ] 【A】建 GitHub 私有仓库，推送本目录，把 B、C 拉进来
+- [ ] 【A】把 B、C 拉进 GitHub 仓库
 - [ ] 【全员】Kaggle 组队完成；显示名称改为“学号-姓名”；团队名改为三人姓名
 - [ ] 【A】确认组号已在“组队在线文档”登记；查清第十五周答辩日期
-- [ ] 【A】实验室容器配环境，下载 Qwen2.5（1.5B / 3B）和 BART 权重
+- [ ] 【A】实验室容器配环境（`pip install -r requirements.txt`），下载 Qwen2.5（1.5B / 3B）和 BART 权重
+- [ ] 【A】在 4090 上先用小数据跑通：`--set max_train_samples=200`、`--set max_samples=50`，重点确认 vLLM 后端正常
+- [ ] 【A】Qwen 零样本 / 少样本在验证集上评分（等 B 的验证集；之前可先用 raw 数据调试）
 - [ ] 【A】在容器里给 C 开 SSH 用户（家目录放在持久卷上；建用户脚本存在持久卷上，容器重启后重跑）
 - [ ] 【B】下载数据，写 `data_split.py`（seed=42）、`metric.py`、`baseline_extractive.py`，首次提交 Kaggle
 - [ ] 【C】配 BART 训练环境，跑通小样本训练
-- [ ] 【全员】补充 `requirements.txt`
+- [ ] 【B、C】把自己用到的依赖补进 `requirements.txt`
 
 ## 已做的决定（及原因）
 

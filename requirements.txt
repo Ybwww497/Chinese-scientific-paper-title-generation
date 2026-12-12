@@ -1,0 +1,11 @@
+# 版本下限是代码依赖的接口（transformers 5.23+ 的 activation_checkpointing、TRL 1.x 的 DPOTrainer）
+# 实际安装后用 pip freeze > requirements.lock.txt 记录精确版本，写进报告
+torch>=2.5
+transformers>=5.23
+peft>=0.19
+trl>=1.0
+accelerate>=1.0
+datasets>=3.0
+pyyaml>=6.0
+numpy
+vllm; sys_platform == "linux"   # 推理加速，只支持 Linux；Windows 上用 backend: hf

@@ -28,30 +28,38 @@
 
 ## 目录结构
 
-下面是计划中的结构，代码还在编写中：
+标 ✅ 的已写好（A 的部分，已在 CPU 迷你模型上跑通，尚未在 4090 上跑过真实数据），其余待 B、C 完成：
 
 ```
 title-generation/
 ├── README.md              # 项目说明（本文件）
 ├── AGENT.md               # 进度交接：当前状态、分工、待办
-├── requirements.txt       # 依赖版本
-├── data/                  # 数据不入库，只放 README 说明数据来源
+├── requirements.txt       # ✅ 依赖
+├── .gitignore             # ✅ 数据、模型、输出不入库
+├── data/README.md         # ✅ 数据放置方式和接口约定（数据本身不入库）
+├── configs/
+│   ├── qwen_lora.yaml         # ✅ LoRA 训练配置
+│   ├── dpo.yaml               # ✅ DPO 训练配置
+│   ├── infer_val.yaml         # ✅ 验证集推理 + 评分
+│   └── infer_test.yaml        # ✅ 测试集推理 -> 提交文件
 ├── src/
-│   ├── data_split.py          # 划分训练集 / 验证集（固定随机种子）
-│   ├── metric.py              # 本地 ROUGE-L，规则与官方评测一致
-│   ├── postprocess.py         # 去掉“标题：”前缀、引号、换行，截断过长输出
-│   ├── baseline_extractive.py # 抽取式基线
-│   ├── train_bart.py          # BART 对照组微调
-│   ├── train_qwen_lora.py     # Qwen LoRA 微调
-│   ├── build_pref_data.py     # 生成候选 + ROUGE 打分，构造 DPO 偏好对
-│   ├── train_dpo.py           # DPO 训练
-│   ├── infer_vllm.py          # vLLM 批量推理
-│   └── check_submission.py    # 提交前自检
-├── configs/               # 实验超参配置
-├── scripts/               # 一键运行脚本
-├── logs/                  # 训练 / 推理日志（作业要求提交）
+│   ├── common.py              # ✅ 配置读取、日志（写到 logs/）、随机种子、资源统计
+│   ├── prompts.py             # ✅ 提示模板（训练和推理共用，改了要重新训练）
+│   ├── _fallback.py           # ✅ 临时版评测 / 后处理，B 的模块合入后自动停用
+│   ├── train_qwen_lora.py     # ✅ Qwen LoRA 微调（A）
+│   ├── train_dpo.py           # ✅ DPO 训练（A）
+│   ├── infer_vllm.py          # ✅ 批量推理：vLLM / HF 两种后端（A）
+│   ├── data_split.py          # 划分训练集 / 验证集，seed=42（B）
+│   ├── metric.py              # 本地 ROUGE-L，规则与官方一致（B）
+│   ├── postprocess.py         # 去掉“标题：”前缀、引号、换行等（B）
+│   ├── baseline_extractive.py # 抽取式基线（B）
+│   ├── check_submission.py    # 提交前自检（B）
+│   ├── train_bart.py          # BART 对照组（C）
+│   └── build_pref_data.py     # 生成候选 + ROUGE 打分，构造 DPO 偏好对（C）
+├── logs/                  # 训练 / 推理日志，脚本自动写入（作业要求提交）
+├── outputs/               # 模型适配器、预测结果（不入库）
 ├── results/               # 实验结果表、错误案例
-└── submissions/           # 每次提交 Kaggle 的 csv，按日期命名
+└── submissions/           # 每次提交 Kaggle 的 csv
 ```
 
 ## 数据
@@ -74,35 +82,54 @@ data/raw/
 ## 环境
 
 - Python 3.10+，PyTorch（CUDA 版）
-- 主要依赖：`transformers`、`peft`、`trl`、`datasets`、`vllm`、`jieba`
+- 主要依赖：`transformers>=5.23`、`peft`、`trl>=1.0`、`datasets`、`vllm`（只支持 Linux）
 - 正式实验用实验室 RTX 4090 48GB（K8S 容器）；调试和 BART 可以用个人显卡或 Kaggle Notebook
 - 国内下载模型可设 `HF_ENDPOINT=https://hf-mirror.com`，或从 ModelScope 下载
 
 ```bash
-pip install -r requirements.txt   # requirements.txt 待补充
+pip install -r requirements.txt
+pip freeze > requirements.lock.txt   # 记录实际安装的精确版本，写报告用
 ```
 
 ## 运行流程
 
-脚本还在编写中，下面是计划的命令，参数以最终脚本为准：
+所有脚本都从仓库根目录运行，用 `--config` 指定配置，用 `--set 键=值` 临时覆盖配置（可重复）。配置里的相对路径都相对于仓库根目录。每次运行会自动在 `logs/` 写一份带时间戳的日志，记录配置、显卡、库版本、耗时和显存峰值。
 
 ```bash
-# 1. 划分验证集（种子固定为 42，保证每个人切出的验证集相同）
+# 1. 划分验证集（B，待完成；种子固定为 42）
 python src/data_split.py --input data/raw/train.jsonl --output data/processed/ --seed 42
 
-# 2. 抽取式基线
+# 2. 抽取式基线（B，待完成）
 python src/baseline_extractive.py --input data/raw/test.jsonl --output submissions/
 
-# 3. 训练
-python src/train_bart.py        --config configs/bart.yaml
-python src/train_qwen_lora.py   --config configs/qwen_lora.yaml
-python src/build_pref_data.py   --config configs/pref.yaml
-python src/train_dpo.py         --config configs/dpo.yaml
+# 3. Qwen 零样本 / 少样本（验证集评分）
+python src/infer_vllm.py --config configs/infer_val.yaml --set run_name=val_zeroshot
+python src/infer_vllm.py --config configs/infer_val.yaml --set few_shot_k=3 --set run_name=val_fewshot3
 
-# 4. 推理与提交
-python src/infer_vllm.py        --config configs/infer.yaml
-python src/check_submission.py  --sub submissions/xxx.csv --test data/raw/test.jsonl
+# 4. LoRA 微调 -> outputs/qwen3b_lora_r16/adapter，然后在验证集上评分
+python src/train_qwen_lora.py --config configs/qwen_lora.yaml
+python src/infer_vllm.py --config configs/infer_val.yaml \
+    --set adapter=outputs/qwen3b_lora_r16/adapter --set run_name=val_lora_r16
+
+# 5. DPO（需要 C 的 data/pref/pref_pairs.jsonl）-> outputs/qwen3b_dpo/merged
+python src/train_dpo.py --config configs/dpo.yaml
+python src/infer_vllm.py --config configs/infer_val.yaml \
+    --set base_model=outputs/qwen3b_dpo/merged --set run_name=val_dpo
+
+# 6. 测试集 -> 提交文件（用验证集上最好的那个模型）
+python src/infer_vllm.py --config configs/infer_test.yaml --set adapter=outputs/qwen3b_lora_r16/adapter
+python src/check_submission.py --sub submissions/submission_lora_r16.csv --test data/raw/test.jsonl   # B，待完成
+
+# BART 对照组、偏好对构造（C，待完成）
+python src/train_bart.py --config configs/bart.yaml
+python src/build_pref_data.py --config configs/pref.yaml
 ```
+
+调试技巧：
+- 先用小数据跑通：`--set max_train_samples=200`、`--set max_samples=50`
+- Windows / 没有 vLLM 时用 HF 后端：`--set backend=hf`；beam search 也只能用 HF 后端（`--set num_beams=4`）
+- 显存不够时：训练加 `--set activation_checkpointing=true`；和别人共用显卡时推理加 `--set gpu_memory_utilization=0.3`
+- 推理结果在 `outputs/preds/<run_name>/`：`preds.jsonl`（每条的预测和候选）、`metrics.json`（验证集 ROUGE-L）
 
 ## 提交格式
 

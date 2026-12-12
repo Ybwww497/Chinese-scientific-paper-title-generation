@@ -1,0 +1,24 @@
+# 数据：课程数据不入库（仓库是公开的）
+data/*
+!data/README.md
+
+# 模型、checkpoint、推理输出
+outputs/
+checkpoints/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.gguf
+
+# 密钥
+.env
+*.token
+
+# Python / 编辑器
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store

@@ -1,0 +1,32 @@
+# Stage 1: LoRA fine-tuning (owner: A)
+# python src/train_qwen_lora.py --config configs/qwen_lora.yaml
+# 注意：YAML 里的科学计数法要写成 2.0e-4（带小数点），写成 2e-4 会被当成字符串
+run_name: qwen3b_lora_r16
+seed: 42
+
+base_model: Qwen/Qwen2.5-3B-Instruct   # HuggingFace id 或本地目录（如 /data/models/Qwen2.5-3B-Instruct）
+train_file: data/processed/train.jsonl # B 的 data_split.py 输出；B 交付前可先用 data/raw/train.jsonl 调试
+output_dir: outputs                    # 适配器保存到 outputs/<run_name>/adapter
+max_train_samples: null                # 调试时设成 500 之类的小数
+
+max_source_tokens: 512                 # 摘要截断长度（token）
+max_target_tokens: 64                  # 标题截断长度（token）
+
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+num_train_epochs: 2
+per_device_train_batch_size: 8
+gradient_accumulation_steps: 2         # 等效 batch size = 16
+learning_rate: 2.0e-4
+lr_scheduler_type: cosine
+warmup_ratio: 0.03
+weight_decay: 0.0
+activation_checkpointing: false        # 显存不够（OOM）时改成 true，速度会慢一些
+attn_implementation: sdpa
+logging_steps: 20
+save_strategy: epoch
+save_total_limit: 2
+dataloader_num_workers: 2
