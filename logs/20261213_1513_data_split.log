@@ -1,0 +1,2 @@
+2026-12-13 15:13:35 | INFO | log file: D:\MyFiles\北航\课程\机器学习\大作业\Lab-Team\logs\20261213_1513_data_split.log
+2026-12-13 15:13:43 | INFO | Namespace(input=WindowsPath('data/raw/train.jsonl'), output=WindowsPath('data/processed'), seed=42, ratio=0.05) train=300905 val=15837

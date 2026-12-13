@@ -4,6 +4,8 @@ data/*
 
 # 模型、checkpoint、推理输出
 outputs/
+submissions/*.csv
+results/*cases*.csv
 checkpoints/
 *.safetensors
 *.bin

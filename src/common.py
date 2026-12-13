@@ -12,8 +12,6 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-import yaml
-
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 # no usage telemetry to HuggingFace (TRL / hub send it by default)
@@ -27,6 +25,8 @@ def parse_args_with_config(description: str) -> dict:
 
     Values given with --set are parsed as YAML, so numbers/bools/lists keep their types.
     """
+    import yaml
+
     ap = argparse.ArgumentParser(description=description)
     ap.add_argument("--config", required=True, help="YAML config file")
     ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
@@ -78,6 +78,8 @@ def setup_logging(run_name: str) -> tuple[logging.Logger, Path]:
 
 
 def log_config(logger: logging.Logger, cfg: dict) -> None:
+    import yaml
+
     logger.info("config:\n%s", yaml.safe_dump(cfg, allow_unicode=True, sort_keys=False))
 
 
@@ -149,7 +151,7 @@ def set_seed(seed: int) -> None:
 
 
 def read_jsonl(path: str | os.PathLike) -> list[dict]:
-    with open(path, encoding="utf-8") as f:
+    with open(path, encoding="utf-8-sig") as f:
         return [json.loads(line) for line in f if line.strip()]
 
 
