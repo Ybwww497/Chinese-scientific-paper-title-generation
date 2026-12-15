@@ -1,0 +1,8 @@
+2026-12-13 15:14:16 | INFO | log file: logs\20261213_1514_baseline_val.log
+2026-12-13 15:14:16 | INFO | input=data\processed\val.jsonl n=15837 CPU
+2026-12-13 15:14:17 | INFO | baseline_first {'rouge_l_f1': 0.3425344715456564, 'n': 15837, 'mean_pred_len': 23.71844414977584}
+2026-12-13 15:14:17 | INFO | baseline_first elapsed=1.07s output=outputs\preds
+2026-12-13 15:14:22 | INFO | baseline_tfidf {'rouge_l_f1': 0.3131878963831813, 'n': 15837, 'mean_pred_len': 32.403043505714464}
+2026-12-13 15:14:22 | INFO | baseline_tfidf elapsed=4.81s output=outputs\preds
+2026-12-13 15:14:29 | INFO | baseline_textrank {'rouge_l_f1': 0.3574607327143046, 'n': 15837, 'mean_pred_len': 25.028793332070467}
+2026-12-13 15:14:29 | INFO | baseline_textrank elapsed=7.32s output=outputs\preds

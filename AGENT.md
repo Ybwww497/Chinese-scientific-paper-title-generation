@@ -4,8 +4,8 @@
 
 接手的人（组员或 AI 助手）先读这个文件。每完成一项、或者做出新决定，都在这里更新。
 
-- 最后更新：2026-12-12
-- 当前阶段：**编码阶段**。A 的训练 / 推理代码已写好并在 CPU 迷你模型上跑通；B、C 的部分待开始
+- 最后更新：2026-12-13
+- 当前阶段：A 已在 CPU 迷你模型上跑通，B 已完成全量抽取式基线和本地自检，C 待开始。
 
 ## 关键日期
 
@@ -47,7 +47,7 @@ A 的脚本已经按下面的接口写好，B、C 按这个实现，合入后就
 | `data/pref/pref_pairs.jsonl` | C | 每行 `{"id", "abstract", "chosen", "rejected"}`；只用训练集构造；chosen 的 ROUGE-L 高于 rejected，过滤分差太小的 |
 | `src/prompts.py` | A | 提示模板，训练和推理共用。C 用 Qwen 生成候选、做解码对比时也要用它，不要另写模板 |
 
-在 B 的 `metric.py`、`postprocess.py` 合入之前，A 的脚本自动使用 `src/_fallback.py` 里的临时版本（日志会写明用的是哪个）。B 的版本合入并验证后，删除 `_fallback.py` 里对应的函数即可。
+推理直接导入正式评测及后处理模块，空输出兜底已迁至 `postprocess.py`。A、C 先运行 `python src/data_split.py`，清洗后相同摘要分在同一集合，避免验证泄漏。训练集 300,905 条，验证集 15,837 条。
 
 C 生成候选可以直接用 A 的推理脚本，不用重写生成代码：
 
@@ -79,9 +79,10 @@ python src/infer_vllm.py --config configs/infer_val.yaml \
 - [ ] 【A】在 4090 上先用小数据跑通：`--set max_train_samples=200`、`--set max_samples=50`，重点确认 vLLM 后端正常
 - [ ] 【A】Qwen 零样本 / 少样本在验证集上评分（等 B 的验证集；之前可先用 raw 数据调试）
 - [ ] 【A】在容器里给 C 开 SSH 用户（家目录放在持久卷上；建用户脚本存在持久卷上，容器重启后重跑）
-- [ ] 【B】下载数据，写 `data_split.py`（seed=42）、`metric.py`、`baseline_extractive.py`，首次提交 Kaggle
+- [x] 【B】完成清洗划分、评测、后处理、三种基线、提交自检和基线错误分析。仅用标准库。
+- [ ] 【B】确认组队并在群内沟通后首次提交 Kaggle，主模型出结果后复跑错误分析。
 - [ ] 【C】配 BART 训练环境，跑通小样本训练
-- [ ] 【B、C】把自己用到的依赖补进 `requirements.txt`
+- [ ] 【C】把自己用到的依赖补进 `requirements.txt`
 
 ## 已做的决定（及原因）
 
@@ -106,11 +107,13 @@ python src/infer_vllm.py --config configs/infer_val.yaml \
 
 ## 实验记录
 
-还没有实验结果。格式如下，每出一个结果就加一行，最新的放在最上面：
+统一使用 seed=42 验证集。基线见 [分析记录](results/baseline.md)。
 
 | 日期 | 实验 | 模型 / 关键设置 | 验证集 ROUGE-L | Kaggle Public | 负责人 | 日志 |
 | --- | --- | --- | --- | --- | --- | --- |
-| | | | | | | |
+| 2026-12-13 | 抽取式 | TextRank | 0.357461 | 未提交 | B | logs/20261213_1514_baseline_val.log |
+| 2026-12-13 | 抽取式 | TF-IDF | 0.313188 | 未提交 | B | 同上 |
+| 2026-12-13 | 抽取式 | 首个有效分句 | 0.342534 | 未提交 | B | 同上 |
 
 ## 分支与提交流程
 

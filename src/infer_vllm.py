@@ -18,7 +18,8 @@ import csv
 import json
 import random
 
-from _fallback import extractive_fallback, get_clean_title, get_metric
+from metric import corpus_rouge_l, rouge_l
+from postprocess import clean_title, extractive_fallback
 from common import (ResourceTimer, log_config, log_environment, model_path, parse_args_with_config,
                     read_jsonl, resolve, set_seed, setup_logging, write_jsonl)
 from prompts import prompt_text, truncate_abstract
@@ -110,9 +111,8 @@ def main():
     log_config(logger, cfg)
     log_environment(logger)
     set_seed(cfg["seed"])
-    rouge_l, corpus_rouge_l, metric_src = get_metric()
-    clean_title, clean_src = get_clean_title()
-    logger.info("metric from %s | postprocess from %s", metric_src, clean_src)
+    metric_src = "metric.py"
+    logger.info("metric from %s | postprocess from postprocess.py", metric_src)
 
     from transformers import AutoTokenizer
     tokenizer = AutoTokenizer.from_pretrained(model_path(cfg.get("adapter") or cfg["base_model"]))

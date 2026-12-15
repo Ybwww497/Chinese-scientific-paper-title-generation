@@ -28,7 +28,7 @@
 
 ## 目录结构
 
-标 ✅ 的已写好（A 的部分，已在 CPU 迷你模型上跑通，尚未在 4090 上跑过真实数据），其余待 B、C 完成：
+标 ✅ 的已写好（A 的部分，已在 CPU 迷你模型上跑通，尚未在 4090 上跑过真实数据），B 已跑完全量基线，C 待完成：
 
 ```
 title-generation/
@@ -45,15 +45,15 @@ title-generation/
 ├── src/
 │   ├── common.py              # ✅ 配置读取、日志（写到 logs/）、随机种子、资源统计
 │   ├── prompts.py             # ✅ 提示模板（训练和推理共用，改了要重新训练）
-│   ├── _fallback.py           # ✅ 临时版评测 / 后处理，B 的模块合入后自动停用
 │   ├── train_qwen_lora.py     # ✅ Qwen LoRA 微调（A）
 │   ├── train_dpo.py           # ✅ DPO 训练（A）
 │   ├── infer_vllm.py          # ✅ 批量推理：vLLM / HF 两种后端（A）
-│   ├── data_split.py          # 划分训练集 / 验证集，seed=42（B）
-│   ├── metric.py              # 本地 ROUGE-L，规则与官方一致（B）
-│   ├── postprocess.py         # 去掉“标题：”前缀、引号、换行等（B）
-│   ├── baseline_extractive.py # 抽取式基线（B）
-│   ├── check_submission.py    # 提交前自检（B）
+│   ├── data_split.py          # ✅ 划分训练集 / 验证集，seed=42（B）
+│   ├── metric.py              # ✅ 本地 ROUGE-L，规则与官方一致（B）
+│   ├── postprocess.py         # ✅ 去掉“标题：”前缀、引号、换行等（B）
+│   ├── baseline_extractive.py # ✅ 抽取式基线（B）
+│   ├── check_submission.py    # ✅ 提交前自检（B）
+│   ├── analyze_errors.py      # 验证集错误案例和事实复核（B）
 │   ├── train_bart.py          # BART 对照组（C）
 │   └── build_pref_data.py     # 生成候选 + ROUGE 打分，构造 DPO 偏好对（C）
 ├── logs/                  # 训练 / 推理日志，脚本自动写入（作业要求提交）
@@ -93,14 +93,17 @@ pip freeze > requirements.lock.txt   # 记录实际安装的精确版本，写�
 
 ## 运行流程
 
-所有脚本都从仓库根目录运行，用 `--config` 指定配置，用 `--set 键=值` 临时覆盖配置（可重复）。配置里的相对路径都相对于仓库根目录。每次运行会自动在 `logs/` 写一份带时间戳的日志，记录配置、显卡、库版本、耗时和显存峰值。
+所有脚本从仓库根目录运行。B 的脚本只需 Python 3.10+ 标准库。模型训练和推理用 `--config` 指定配置，用 `--set 键=值` 临时覆盖配置（可重复）。配置里的相对路径都相对于仓库根目录。每次运行会自动在 `logs/` 写一份带时间戳的日志，记录配置、显卡、库版本、耗时和显存峰值。
 
 ```bash
-# 1. 划分验证集（B，待完成；种子固定为 42）
+# 1. 划分验证集（B，种子固定为 42）
 python src/data_split.py --input data/raw/train.jsonl --output data/processed/ --seed 42
 
-# 2. 抽取式基线（B，待完成）
-python src/baseline_extractive.py --input data/raw/test.jsonl --output submissions/
+# 2. 比较抽取式基线并生成验证集案例，再用本次得分最高的 TextRank 生成测试提交
+python src/baseline_extractive.py --input data/processed/val.jsonl --method all
+python src/analyze_errors.py --preds outputs/preds/baseline_textrank/preds.jsonl
+python src/baseline_extractive.py --input data/raw/test.jsonl --output submissions/ --method textrank
+python src/check_submission.py --sub submissions/baseline_textrank.csv --test data/raw/test.jsonl
 
 # 3. Qwen 零样本 / 少样本（验证集评分）
 python src/infer_vllm.py --config configs/infer_val.yaml --set run_name=val_zeroshot
@@ -118,7 +121,7 @@ python src/infer_vllm.py --config configs/infer_val.yaml \
 
 # 6. 测试集 -> 提交文件（用验证集上最好的那个模型）
 python src/infer_vllm.py --config configs/infer_test.yaml --set adapter=outputs/qwen3b_lora_r16/adapter
-python src/check_submission.py --sub submissions/submission_lora_r16.csv --test data/raw/test.jsonl   # B，待完成
+python src/check_submission.py --sub submissions/submission_lora_r16.csv --test data/raw/test.jsonl
 
 # BART 对照组、偏好对构造（C，待完成）
 python src/train_bart.py --config configs/bart.yaml
