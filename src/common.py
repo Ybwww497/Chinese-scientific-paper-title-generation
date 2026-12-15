@@ -59,12 +59,19 @@ def model_path(name_or_path: str) -> str:
 
 # ---------------------------------------------------------------- logging
 
+class RelativePathFormatter(logging.Formatter):
+    """Write paths inside the repo as relative ones: logs are committed to a public repo."""
+
+    def format(self, record: logging.LogRecord) -> str:
+        return super().format(record).replace(str(REPO_ROOT) + os.sep, "")
+
+
 def setup_logging(run_name: str) -> tuple[logging.Logger, Path]:
     """Log to stdout and to logs/<YYYYMMDD_HHMM>_<run_name>.log (the assignment requires run logs)."""
     log_dir = REPO_ROOT / "logs"
     log_dir.mkdir(exist_ok=True)
     log_path = log_dir / f"{datetime.now():%Y%m%d_%H%M}_{run_name}.log"
-    fmt = logging.Formatter("%(asctime)s | %(levelname)s | %(message)s", "%Y-%m-%d %H:%M:%S")
+    fmt = RelativePathFormatter("%(asctime)s | %(levelname)s | %(message)s", "%Y-%m-%d %H:%M:%S")
     root = logging.getLogger()
     root.setLevel(logging.INFO)
     for h in list(root.handlers):

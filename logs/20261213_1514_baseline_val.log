@@ -1,4 +1,4 @@
-2026-12-13 15:14:16 | INFO | log file: D:\MyFiles\北航\课程\机器学习\大作业\Lab-Team\logs\20261213_1514_baseline_val.log
+2026-12-13 15:14:16 | INFO | log file: logs\20261213_1514_baseline_val.log
 2026-12-13 15:14:16 | INFO | input=data\processed\val.jsonl n=15837 CPU
 2026-12-13 15:14:17 | INFO | baseline_first {'rouge_l_f1': 0.3425344715456564, 'n': 15837, 'mean_pred_len': 23.71844414977584}
 2026-12-13 15:14:17 | INFO | baseline_first elapsed=1.07s output=outputs\preds
