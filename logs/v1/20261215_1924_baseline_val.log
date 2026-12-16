@@ -1,0 +1,9 @@
+# Sanitized log: prompts, samples, and raw generations omitted.
+2026-12-15 19:24:32 | INFO | log file: logs/20261215_1924_baseline_val.log
+2026-12-15 19:24:32 | INFO | input=data/processed/val.jsonl n=15837 CPU
+2026-12-15 19:24:34 | INFO | baseline_first {'rouge_l_f1': 0.3425344715456564, 'n': 15837, 'mean_pred_len': 23.71844414977584}
+2026-12-15 19:24:34 | INFO | baseline_first elapsed=1.16s output=outputs/preds
+2026-12-15 19:24:38 | INFO | baseline_tfidf {'rouge_l_f1': 0.3131878963831813, 'n': 15837, 'mean_pred_len': 32.403043505714464}
+2026-12-15 19:24:38 | INFO | baseline_tfidf elapsed=4.86s output=outputs/preds
+2026-12-15 19:24:46 | INFO | baseline_textrank {'rouge_l_f1': 0.3574607327143046, 'n': 15837, 'mean_pred_len': 25.028793332070467}
+2026-12-15 19:24:46 | INFO | baseline_textrank elapsed=7.34s output=outputs/preds

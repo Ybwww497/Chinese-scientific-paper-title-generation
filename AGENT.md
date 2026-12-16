@@ -4,7 +4,7 @@
 
 接手的人（组员或 AI 助手）先读这个文件。每完成一项、或者做出新决定，都在这里更新。
 
-- 最后更新：2026-12-13
+- 最后更新：2026-12-16
 - 当前阶段：A 已在 CPU 迷你模型上跑通，B 已完成全量抽取式基线和本地自检，C 待开始。
 
 ## 关键日期
@@ -47,15 +47,13 @@ A 的脚本已经按下面的接口写好，B、C 按这个实现，合入后就
 | `data/pref/pref_pairs.jsonl` | C | 每行 `{"id", "abstract", "chosen", "rejected"}`；只用训练集构造；chosen 的 ROUGE-L 高于 rejected，过滤分差太小的 |
 | `src/prompts.py` | A | 提示模板，训练和推理共用。C 用 Qwen 生成候选、做解码对比时也要用它，不要另写模板 |
 
-推理直接导入正式评测及后处理模块，空输出兜底已迁至 `postprocess.py`。A、C 先运行 `python src/data_split.py`，清洗后相同摘要分在同一集合，避免验证泄漏。训练集 300,905 条，验证集 15,837 条。
+推理直接导入正式评测及后处理模块，空输出兜底已迁至 `postprocess.py`。A、C 先运行 `python src/data_split.py`，按 data_split.py 的既定规则划分。按 metric.normalize 复核，9 条验证摘要与 SFT 重合，排除后原版 v1 分数为 0.624126，正式对照沿用完整验证集。训练集 300,905 条，验证集 15,837 条。
 
-C 生成候选可以直接用 A 的推理脚本，不用重写生成代码：
+C 获授权后，使用 README 中的 v1 环境和适配器。先运行 `python src/prepare_v1.py` 生成去重候选池，确认前 200 条输出正常后再跑全量。
 
 ```bash
-python src/infer_vllm.py --config configs/infer_val.yaml \
-    --set input_file=data/processed/train.jsonl --set adapter=outputs/qwen3b_lora_r16/adapter \
-    --set n=8 --set temperature=0.8 --set top_p=0.95 --set run_name=pref_candidates \
-    --set gpu_memory_utilization=0.3
+bash scripts/v1.sh smoke
+bash scripts/v1.sh full
 # 结果：outputs/preds/pref_candidates/preds.jsonl，每行有 candidates（8 个已清洗的候选）、raw_candidates（模型原始输出）和 title（真实标题）
 # build_pref_data.py 读这个文件，用 metric.rouge_l 打分，输出 data/pref/pref_pairs.jsonl
 ```
@@ -63,6 +61,11 @@ python src/infer_vllm.py --config configs/infer_val.yaml \
 ## 当前状态
 
 ### 已完成
+- [x] 【A】v1 全量 LoRA 训练、验证和错误分析完成。审核材料保存在本地 outputs/v1_review.csv，等待组长审核，尚未交付。
+- [x] 【A】完成 Qwen 三组完整验证集对照（15,837 条）。迁移前的 3B 零样本推理中断，已从头重跑。
+- [x] 【A】4090 小样本 LoRA、双后端验证、测试 CSV 和 DPO 合并加载通过。
+- [x] 【A】独立环境配置完成，Qwen 3B 和 1.5B 权重 SHA-256 校验通过，BART 已下载。
+- [x] 【A】4090 服务器复核划分与基线，seed=42 打乱训练集，SFT 280,905 条，偏好池 20,000 条，与验证集 ID 无交集。
 - [x] 选题：团队作业二（中文科技论文标题生成）
 - [x] 确定技术方案与分工（详见在线方案文档和 `团队作业二-方案与分工.docx`）
 - [x] 确定算力：正式实验用实验室 4090 48GB（K8S 容器）
@@ -72,12 +75,10 @@ python src/infer_vllm.py --config configs/infer_val.yaml \
   - 还没在 4090 上用真实数据跑过；vLLM 后端没有测过（测试环境无 GPU，只测了 HF 后端）
 
 ### 进行中 / 待办
+- 【A】小样本测试曾暂停。首次训练远程内核信任检查失败，USE_HUB_KERNELS=NO 后训练成功。vLLM 加载 LoRA 推理连续三次 CUDA OOM（显存比例 0.85、0.45、0.4，第三次启用 eager、16 序列、2048 tokens）。固定 KV cache 为 1 GiB 后成功。日志见 outputs/debug_val_oom.log、outputs/debug_val_045.log、outputs/debug_val.log。
 - [ ] 【A】把 B、C 拉进 GitHub 仓库
 - [ ] 【全员】Kaggle 组队完成；显示名称改为“学号-姓名”；团队名改为三人姓名
 - [ ] 【A】确认组号已在“组队在线文档”登记；查清第十五周答辩日期
-- [ ] 【A】实验室容器配环境（`pip install -r requirements.txt`），下载 Qwen2.5（1.5B / 3B）和 BART 权重
-- [ ] 【A】在 4090 上先用小数据跑通：`--set max_train_samples=200`、`--set max_samples=50`，重点确认 vLLM 后端正常
-- [ ] 【A】Qwen 零样本 / 少样本在验证集上评分（等 B 的验证集；之前可先用 raw 数据调试）
 - [ ] 【A】在容器里给 C 开 SSH 用户（家目录放在持久卷上；建用户脚本存在持久卷上，容器重启后重跑）
 - [x] 【B】完成清洗划分、评测、后处理、三种基线、提交自检和基线错误分析。仅用标准库。
 - [ ] 【B】确认组队并在群内沟通后首次提交 Kaggle，主模型出结果后复跑错误分析。
@@ -111,6 +112,19 @@ python src/infer_vllm.py --config configs/infer_val.yaml \
 
 | 日期 | 实验 | 模型 / 关键设置 | 验证集 ROUGE-L | Kaggle Public | 负责人 | 日志 |
 | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-16 | v1 清洗更新复测 | 280905 条 1 轮，贪心，验证 15837 条，20.6 分钟，整卡峰值 8243 MiB。同批原始输出新旧清洗差异 422 条，逐条分数一致 | 0.623874 | 未提交 | A | logs/v1/20261216_1542_val_v1_clean.log |
+| 2026-12-16 | 偏好池试跑 | 200 条，每条采样 8 个，温度 0.8，top_p 0.95，199 条存在严格分差，4.3 分钟 | 非验证集 | 未提交 | A | logs/v1/20261216_1604_pref_v1_smoke.log |
+| 2026-12-16 | Qwen 3B LoRA v1 首次训练 | batch 8×2，第 1300 步后 OOM，26.3 分钟，峰值 43.9 GB | 未评分 | 未提交 | A | logs/v1/20261216_0600_qwen3b_lora_v1.log，outputs/v1_oom.log |
+| 2026-12-16 | Qwen 3B LoRA v1 | 280905 条 1 轮，r=16，从第 1000 步以 batch 4×4 恢复，368.6 分钟，峰值 25.2 GB，贪心生成 19.5 分钟，整卡峰值 8435 MiB，验证 15837 条 | 0.624194 | 未提交 | A | logs/v1/20261216_0634_qwen3b_lora_v1.log，logs/v1/20261216_1250_val_3b_lora_v1.log |
+| 2026-12-16 | Qwen 3b_zeroshot | 无训练，贪心，生成 7.5 分钟，整卡峰值 8059 MiB | 0.555890 | 未提交 | A | logs/v1/20261216_0536_val_3b_zeroshot.log |
+| 2026-12-16 | Qwen 3b_fewshot3 | 无训练，贪心，生成 8.1 分钟，整卡峰值 8059 MiB | 0.575439 | 未提交 | A | logs/v1/20261216_0544_val_3b_fewshot3.log |
+| 2026-12-16 | Qwen 1.5b_zeroshot | 无训练，贪心，生成 6.3 分钟，整卡峰值 5093 MiB | 0.573298 | 未提交 | A | logs/v1/20261216_0553_val_1.5b_zeroshot.log |
+| 2026-12-16 | 断点恢复与测速 | 5 步中断后恢复至 10 步。3000 条 1 轮，batch 8×2，21.05 条/秒，142.5 秒，峰值 42.9 GB。预计全量 280905 条每轮 3.71 小时，v1 选 1 轮，v2 待审核后计划 2 轮 | 未评分 | 未提交 | A | outputs/resume.log，outputs/speed.log |
+| 2026-12-16 | 小样本验证（50 条） | 200 条 LoRA 2 轮，vLLM / HF 贪心，42 条一致 | 0.602360 / 0.607451 | 未提交 | A | outputs/debug_kv.log，outputs/debug_val_hf.log |
+| 2026-12-16 | DPO 测试（50 条） | 100 对，1 轮，合并后贪心 | 0.602579 | 未提交 | A | outputs/debug_dpo.log，outputs/debug_dpo_val.log |
+| 2026-12-15 | 基线复核 | 首句 / TF-IDF / TextRank，验证集 15,837 条 | 0.342534 / 0.313188 / 0.357461 | 未提交 | A | logs/v1/20261215_1924_baseline_val.log |
+| 2026-12-15 | 环境检查 | RTX 4090，torch 2.14.0，CUDA 13.0，bf16 可用，vLLM 0.35.0 | 未评分 | 未提交 | A | outputs/cuda.log，outputs/hash.log |
+| 2026-12-15 | LoRA 测试 | Qwen 3B，200 条，2 轮，30.05 秒，峰值 35.4 GB，train_loss 1.138，贪心推理失败 | 未评分 | 未提交 | A | outputs/debug2.log |
 | 2026-12-13 | 抽取式 | TextRank | 0.357461 | 未提交 | B | logs/20261213_1514_baseline_val.log |
 | 2026-12-13 | 抽取式 | TF-IDF | 0.313188 | 未提交 | B | 同上 |
 | 2026-12-13 | 抽取式 | 首个有效分句 | 0.342534 | 未提交 | B | 同上 |

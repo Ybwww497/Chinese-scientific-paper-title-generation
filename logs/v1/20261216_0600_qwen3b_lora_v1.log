@@ -1,0 +1,117 @@
+# Sanitized log: prompts, samples, and raw generations omitted.
+2026-12-16 06:00:40 | INFO | log file: logs/20261216_0600_qwen3b_lora_v1.log
+2026-12-16 06:00:40 | INFO | config:
+run_name: qwen3b_lora_v1
+seed: 42
+base_model: models/Qwen2.5-3B-Instruct
+train_file: data/processed/train_sft.jsonl
+output_dir: outputs
+max_train_samples: 280905
+max_source_tokens: 512
+max_target_tokens: 64
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_proj
+- up_proj
+- down_proj
+num_train_epochs: 1
+per_device_train_batch_size: 8
+gradient_accumulation_steps: 2
+learning_rate: 0.0002
+lr_scheduler_type: cosine
+warmup_ratio: 0.03
+weight_decay: 0.0
+activation_checkpointing: false
+attn_implementation: sdpa
+logging_steps: 20
+save_strategy: steps
+save_steps: 500
+resume_from_checkpoint: null
+save_total_limit: 2
+dataloader_num_workers: 2
+_config_path: configs/qwen_lora.yaml
+2026-12-16 06:00:40 | INFO | python 3.11.18 | Linux-6.8.0-40-generic-x86_64-with-glibc2.39
+2026-12-16 06:00:40 | INFO | torch 2.14.0+cu130 | cuda available: True
+2026-12-16 06:00:40 | INFO | gpu 0: NVIDIA GeForce RTX 4090 | 0.0 GB
+2026-12-16 06:00:40 | INFO | transformers 5.25.1
+2026-12-16 06:00:40 | INFO | peft 0.22.0
+2026-12-16 06:00:40 | INFO | trl 1.20.0
+2026-12-16 06:00:40 | INFO | vllm 0.35.0
+2026-12-16 06:00:40 | INFO | datasets 5.2.0
+2026-12-16 06:00:40 | INFO | accelerate 1.16.0
+2026-12-16 06:07:15 | INFO | [tokenize] wall time: 6.6 min | peak gpu memory (torch): 0.0 GB
+2026-12-16 06:07:15 | INFO | train samples: 280905 (skipped 0) | seq len median 212, p95 383, max 639
+2026-12-16 06:07:17 | INFO | trainable params: 29,933,568 / 3,115,872,256 (0.961%) -- LoRA only, base model frozen
+2026-12-16 06:07:17 | INFO | optimizer steps: 17557 per epoch x 1 epochs
+2026-12-16 06:07:39 | INFO | step 20 | loss=1.738 grad_norm=11.67 learning_rate=7.211e-06 epoch=0.001139
+2026-12-16 06:08:03 | INFO | step 40 | loss=1.506 grad_norm=1.509 learning_rate=1.48e-05 epoch=0.002278
+2026-12-16 06:08:37 | INFO | step 60 | loss=1.225 grad_norm=0.8506 learning_rate=2.239e-05 epoch=0.003417
+2026-12-16 06:09:07 | INFO | step 80 | loss=1.114 grad_norm=1.372 learning_rate=2.998e-05 epoch=0.004557
+2026-12-16 06:09:28 | INFO | step 100 | loss=1.38 grad_norm=2.16 learning_rate=3.757e-05 epoch=0.005696
+2026-12-16 06:10:08 | INFO | step 120 | loss=0.9895 grad_norm=1.308 learning_rate=4.516e-05 epoch=0.006835
+2026-12-16 06:10:33 | INFO | step 140 | loss=1.202 grad_norm=1.114 learning_rate=5.275e-05 epoch=0.007974
+2026-12-16 06:11:06 | INFO | step 160 | loss=1.12 grad_norm=1.027 learning_rate=6.034e-05 epoch=0.009113
+2026-12-16 06:11:36 | INFO | step 180 | loss=1.18 grad_norm=1.141 learning_rate=6.793e-05 epoch=0.01025
+2026-12-16 06:11:57 | INFO | step 200 | loss=1.286 grad_norm=1.337 learning_rate=7.552e-05 epoch=0.01139
+2026-12-16 06:12:37 | INFO | step 220 | loss=1.031 grad_norm=1.144 learning_rate=8.311e-05 epoch=0.01253
+2026-12-16 06:13:03 | INFO | step 240 | loss=1.275 grad_norm=1.076 learning_rate=9.07e-05 epoch=0.01367
+2026-12-16 06:13:35 | INFO | step 260 | loss=1.083 grad_norm=0.9321 learning_rate=9.829e-05 epoch=0.01481
+2026-12-16 06:14:05 | INFO | step 280 | loss=1.069 grad_norm=0.9025 learning_rate=0.0001059 epoch=0.01595
+2026-12-16 06:14:26 | INFO | step 300 | loss=1.328 grad_norm=1.066 learning_rate=0.0001135 epoch=0.01709
+2026-12-16 06:15:05 | INFO | step 320 | loss=0.9783 grad_norm=0.9668 learning_rate=0.0001211 epoch=0.01823
+2026-12-16 06:15:30 | INFO | step 340 | loss=1.154 grad_norm=0.8073 learning_rate=0.0001287 epoch=0.01937
+2026-12-16 06:16:04 | INFO | step 360 | loss=1.186 grad_norm=0.9034 learning_rate=0.0001362 epoch=0.0205
+2026-12-16 06:16:34 | INFO | step 380 | loss=1.081 grad_norm=0.9435 learning_rate=0.0001438 epoch=0.02164
+2026-12-16 06:16:55 | INFO | step 400 | loss=1.302 grad_norm=1.107 learning_rate=0.0001514 epoch=0.02278
+2026-12-16 06:17:35 | INFO | step 420 | loss=0.9571 grad_norm=1.104 learning_rate=0.000159 epoch=0.02392
+2026-12-16 06:18:00 | INFO | step 440 | loss=1.247 grad_norm=1.141 learning_rate=0.0001666 epoch=0.02506
+2026-12-16 06:18:34 | INFO | step 460 | loss=1.121 grad_norm=0.9016 learning_rate=0.0001742 epoch=0.0262
+2026-12-16 06:19:04 | INFO | step 480 | loss=1.092 grad_norm=0.8918 learning_rate=0.0001818 epoch=0.02734
+2026-12-16 06:19:26 | INFO | step 500 | loss=1.282 grad_norm=0.9897 learning_rate=0.0001894 epoch=0.02848
+2026-12-16 06:20:11 | INFO | step 520 | loss=0.9936 grad_norm=0.9237 learning_rate=0.000197 epoch=0.02962
+2026-12-16 06:20:37 | INFO | step 540 | loss=1.175 grad_norm=1.058 learning_rate=0.0002 epoch=0.03076
+2026-12-16 06:21:10 | INFO | step 560 | loss=1.138 grad_norm=0.9613 learning_rate=0.0002 epoch=0.0319
+2026-12-16 06:21:40 | INFO | step 580 | loss=1.174 grad_norm=1.084 learning_rate=0.0002 epoch=0.03304
+2026-12-16 06:22:02 | INFO | step 600 | loss=1.307 grad_norm=1.328 learning_rate=0.0002 epoch=0.03417
+2026-12-16 06:22:40 | INFO | step 620 | loss=1.036 grad_norm=0.9462 learning_rate=0.0002 epoch=0.03531
+2026-12-16 06:23:05 | INFO | step 640 | loss=1.154 grad_norm=1.072 learning_rate=0.0002 epoch=0.03645
+2026-12-16 06:23:39 | INFO | step 660 | loss=1.221 grad_norm=1.019 learning_rate=0.0002 epoch=0.03759
+2026-12-16 06:24:09 | INFO | step 680 | loss=1.074 grad_norm=1.342 learning_rate=0.0002 epoch=0.03873
+2026-12-16 06:24:30 | INFO | step 700 | loss=1.394 grad_norm=1.415 learning_rate=0.0001999 epoch=0.03987
+2026-12-16 06:25:10 | INFO | step 720 | loss=1.048 grad_norm=0.7711 learning_rate=0.0001999 epoch=0.04101
+2026-12-16 06:25:35 | INFO | step 740 | loss=1.156 grad_norm=1.05 learning_rate=0.0001999 epoch=0.04215
+2026-12-16 06:26:08 | INFO | step 760 | loss=1.141 grad_norm=0.9419 learning_rate=0.0001999 epoch=0.04329
+2026-12-16 06:26:39 | INFO | step 780 | loss=1.066 grad_norm=1.105 learning_rate=0.0001999 epoch=0.04443
+2026-12-16 06:27:00 | INFO | step 800 | loss=1.268 grad_norm=1.849 learning_rate=0.0001999 epoch=0.04557
+2026-12-16 06:27:40 | INFO | step 820 | loss=1.053 grad_norm=1.102 learning_rate=0.0001999 epoch=0.04671
+2026-12-16 06:27:52 | INFO | step 840 | loss=1.178 grad_norm=1.115 learning_rate=0.0001998 epoch=0.04784
+2026-12-16 06:28:09 | INFO | step 860 | loss=1.223 grad_norm=0.9509 learning_rate=0.0001998 epoch=0.04898
+2026-12-16 06:28:24 | INFO | step 880 | loss=1.075 grad_norm=1.031 learning_rate=0.0001998 epoch=0.05012
+2026-12-16 06:28:36 | INFO | step 900 | loss=1.376 grad_norm=1.135 learning_rate=0.0001998 epoch=0.05126
+2026-12-16 06:28:54 | INFO | step 920 | loss=1.081 grad_norm=1.229 learning_rate=0.0001997 epoch=0.0524
+2026-12-16 06:29:07 | INFO | step 940 | loss=1.185 grad_norm=0.9508 learning_rate=0.0001997 epoch=0.05354
+2026-12-16 06:29:23 | INFO | step 960 | loss=1.112 grad_norm=1.021 learning_rate=0.0001997 epoch=0.05468
+2026-12-16 06:29:38 | INFO | step 980 | loss=1.146 grad_norm=1.15 learning_rate=0.0001997 epoch=0.05582
+2026-12-16 06:29:49 | INFO | step 1000 | loss=1.25 grad_norm=1.348 learning_rate=0.0001996 epoch=0.05696
+2026-12-16 06:30:12 | INFO | step 1020 | loss=1.036 grad_norm=1.027 learning_rate=0.0001996 epoch=0.0581
+2026-12-16 06:30:24 | INFO | step 1040 | loss=1.213 grad_norm=1.46 learning_rate=0.0001996 epoch=0.05924
+2026-12-16 06:30:41 | INFO | step 1060 | loss=1.107 grad_norm=1.06 learning_rate=0.0001995 epoch=0.06037
+2026-12-16 06:30:55 | INFO | step 1080 | loss=1.124 grad_norm=1.154 learning_rate=0.0001995 epoch=0.06151
+2026-12-16 06:31:07 | INFO | step 1100 | loss=1.286 grad_norm=1.294 learning_rate=0.0001994 epoch=0.06265
+2026-12-16 06:31:26 | INFO | step 1120 | loss=0.9801 grad_norm=0.9415 learning_rate=0.0001994 epoch=0.06379
+2026-12-16 06:31:38 | INFO | step 1140 | loss=1.208 grad_norm=1.067 learning_rate=0.0001994 epoch=0.06493
+2026-12-16 06:31:55 | INFO | step 1160 | loss=1.176 grad_norm=1.079 learning_rate=0.0001993 epoch=0.06607
+2026-12-16 06:32:09 | INFO | step 1180 | loss=1.077 grad_norm=1.154 learning_rate=0.0001993 epoch=0.06721
+2026-12-16 06:32:21 | INFO | step 1200 | loss=1.308 grad_norm=1.215 learning_rate=0.0001992 epoch=0.06835
+2026-12-16 06:32:40 | INFO | step 1220 | loss=0.9416 grad_norm=0.9749 learning_rate=0.0001992 epoch=0.06949
+2026-12-16 06:32:53 | INFO | step 1240 | loss=1.314 grad_norm=1.339 learning_rate=0.0001991 epoch=0.07063
+2026-12-16 06:33:10 | INFO | step 1260 | loss=1.201 grad_norm=1.045 learning_rate=0.0001991 epoch=0.07177
+2026-12-16 06:33:24 | INFO | step 1280 | loss=1.09 grad_norm=1.234 learning_rate=0.000199 epoch=0.07291
+2026-12-16 06:33:35 | INFO | step 1300 | loss=1.305 grad_norm=1.756 learning_rate=0.000199 epoch=0.07404
+2026-12-16 06:33:36 | INFO | [train] wall time: 26.3 min | peak gpu memory (torch): 43.9 GB

@@ -135,6 +135,7 @@ def main():
         activation_checkpointing=bool(cfg.get("activation_checkpointing")),
         logging_steps=cfg.get("logging_steps", 20),
         save_strategy=cfg.get("save_strategy", "epoch"),
+        save_steps=cfg.get("save_steps", 500),
         save_total_limit=cfg.get("save_total_limit", 2),
         report_to="none",
         seed=cfg["seed"],
@@ -146,7 +147,7 @@ def main():
                       data_collator=PadCollator(tokenizer.pad_token_id), callbacks=[LogCallback(logger)])
 
     with ResourceTimer(logger, "train"):
-        trainer.train()
+        trainer.train(resume_from_checkpoint=cfg.get("resume_from_checkpoint"))
 
     adapter_dir = out_dir / "adapter"
     model.save_pretrained(adapter_dir)

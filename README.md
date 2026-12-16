@@ -131,7 +131,7 @@ python src/build_pref_data.py --config configs/pref.yaml
 调试技巧：
 - 先用小数据跑通：`--set max_train_samples=200`、`--set max_samples=50`
 - Windows / 没有 vLLM 时用 HF 后端：`--set backend=hf`；beam search 也只能用 HF 后端（`--set num_beams=4`）
-- 显存不够时：训练加 `--set activation_checkpointing=true`；和别人共用显卡时推理加 `--set gpu_memory_utilization=0.3`
+- 显存不够时：训练加 `--set activation_checkpointing=true`；推理默认固定 1 GiB KV 缓存，若按比例分配请同时传入 `--set kv_cache_memory_bytes=null --set gpu_memory_utilization=0.3`
 - 推理结果在 `outputs/preds/<run_name>/`：`preds.jsonl`（每条的预测、候选和模型原始输出 `raw_candidates`）、`metrics.json`（验证集 ROUGE-L）
 
 ## 提交格式
@@ -146,3 +146,19 @@ python src/build_pref_data.py --config configs/pref.yaml
 - 数据、模型权重、checkpoint、密钥都**不入库**
 - 每次训练 / 推理的日志存到 `logs/`，文件名带日期和实验名，例如 `20261218_qwen3b_lora_r16.log`；日志里记录显卡、耗时、显存峰值和随机种子
 - 提交 Kaggle 前必须先通过 `check_submission.py`，并在群里说一声
+
+## 4090 服务器 v1 实验复现
+
+在仓库根目录使用独立 Python 3.11 环境，安装 `pip install -r requirements.lock.txt`，将 Qwen2.5-3B-Instruct 放在 `models/Qwen2.5-3B-Instruct/`。脚本使用本地权重和当前环境的 Python。运行前检查 GPU 是否空闲。
+
+```bash
+python src/data_split.py
+python src/prepare_v1.py
+bash scripts/v1.sh train
+# 中断后可用 bash scripts/v1.sh resume outputs/qwen3b_lora_v1/checkpoints/checkpoint-1000
+bash scripts/v1.sh val
+```
+
+训练集按 seed=42 打乱，前 280,905 条用于 SFT，后 20,000 条留作候选池。按 metric.normalize 排除与 SFT 或验证集重复的摘要后，候选池剩 19,988 条。候选生成步骤见 AGENT.md。
+
+原始训练单卡批量 8、梯度累积 2，显存不足后从第 1,000 步以批量 4、累积 4 恢复。复现脚本从头使用后一组设置，等效批量 16，不保证逐条输出完全相同。正式日志的脱敏副本见 `logs/v1/`，原始日志可能包含课程数据，请勿直接上传。

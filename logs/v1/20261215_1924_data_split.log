@@ -1,0 +1,3 @@
+# Sanitized log: prompts, samples, and raw generations omitted.
+2026-12-15 19:24:25 | INFO | log file: logs/20261215_1924_data_split.log
+2026-12-15 19:24:32 | INFO | Namespace(input=PosixPath('data/raw/train.jsonl'), output=PosixPath('data/processed'), seed=42, ratio=0.05) train=300905 val=15837

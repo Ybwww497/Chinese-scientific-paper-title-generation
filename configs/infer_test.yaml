@@ -27,6 +27,10 @@ length_penalty: 1.0
 no_repeat_ngram_size: 0
 batch_size: 16
 
+kv_cache_memory_bytes: 1073741824  # 固定 1 GiB，设为 null 后才按下面的比例分配
 gpu_memory_utilization: 0.85
+enforce_eager: true
+max_num_seqs: 16
+max_num_batched_tokens: 2048
 max_model_len: 2048
 max_lora_rank: 64

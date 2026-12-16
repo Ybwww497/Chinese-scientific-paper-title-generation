@@ -24,3 +24,8 @@ __pycache__/
 .vscode/
 .idea/
 .DS_Store
+
+# Local training environment and model cache
+/envs/
+/models/
+/hf_cache/

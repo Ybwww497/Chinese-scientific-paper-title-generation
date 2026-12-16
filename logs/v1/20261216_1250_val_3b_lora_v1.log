@@ -1,0 +1,47 @@
+# Sanitized log: prompts, samples, and raw generations omitted.
+2026-12-16 12:50:20 | INFO | log file: logs/20261216_1250_val_3b_lora_v1.log
+2026-12-16 12:50:20 | INFO | config:
+run_name: val_3b_lora_v1
+seed: 42
+backend: vllm
+base_model: models/Qwen2.5-3B-Instruct
+adapter: outputs/qwen3b_lora_v1/adapter
+input_file: data/processed/val.jsonl
+output_dir: outputs/preds
+submission_file: null
+max_samples: null
+max_source_tokens: 512
+few_shot_k: 0
+few_shot_file: data/processed/train.jsonl
+n: 1
+select: first
+temperature: 0.0
+top_p: 1.0
+max_new_tokens: 48
+repetition_penalty: 1.0
+num_beams: 1
+length_penalty: 1.0
+no_repeat_ngram_size: 0
+batch_size: 16
+kv_cache_memory_bytes: 1073741824
+gpu_memory_utilization: 0.85
+enforce_eager: true
+max_num_seqs: 16
+max_num_batched_tokens: 2048
+max_model_len: 2048
+max_lora_rank: 64
+_config_path: configs/infer_val.yaml
+2026-12-16 12:50:20 | INFO | python 3.11.18 | Linux-6.8.0-40-generic-x86_64-with-glibc2.39
+2026-12-16 12:50:34 | INFO | torch 2.14.0+cu130 | cuda available: True
+2026-12-16 12:50:34 | INFO | gpu 0: NVIDIA GeForce RTX 4090 | 0.0 GB
+2026-12-16 12:50:38 | INFO | transformers 5.25.1
+2026-12-16 12:50:57 | INFO | peft 0.22.0
+2026-12-16 12:50:57 | INFO | trl 1.20.0
+2026-12-16 12:50:57 | INFO | vllm 0.35.0
+2026-12-16 12:51:00 | INFO | datasets 5.2.0
+2026-12-16 12:51:00 | INFO | accelerate 1.16.0
+2026-12-16 12:51:00 | INFO | metric from metric.py | postprocess from postprocess.py
+2026-12-16 13:10:36 | INFO | [generate (vllm)] wall time: 19.5 min | peak gpu memory (torch): 0.0 GB
+2026-12-16 13:10:36 | INFO | empty outputs replaced by extractive fallback: 0
+2026-12-16 13:10:36 | INFO | wrote predictions to outputs/preds/val_3b_lora_v1/preds.jsonl
+2026-12-16 13:10:37 | INFO | VALIDATION ROUGE-L F1 = 0.6242 | {'rouge_l_f1': 0.624193591684289, 'n': 15837, 'mean_pred_len': 17.62398181473764, 'mean_ref_len': 19.024247016480395, 'fallback': 0, 'metric_source': 'metric.py'}

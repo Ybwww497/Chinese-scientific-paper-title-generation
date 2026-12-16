@@ -32,7 +32,10 @@ def generate_vllm(cfg, prompts, logger) -> list[list[str]]:
     adapter = cfg.get("adapter")
     llm = LLM(model=model_path(cfg["base_model"]), dtype="bfloat16", seed=cfg["seed"],
               gpu_memory_utilization=cfg.get("gpu_memory_utilization", 0.85),
+              kv_cache_memory_bytes=cfg.get("kv_cache_memory_bytes"),
               max_model_len=cfg.get("max_model_len", 2048),
+              enforce_eager=cfg.get("enforce_eager", False),
+              **{k: cfg[k] for k in ("max_num_seqs", "max_num_batched_tokens") if k in cfg},
               enable_lora=bool(adapter), max_lora_rank=cfg.get("max_lora_rank", 64))
     sp = SamplingParams(n=cfg.get("n", 1), temperature=cfg.get("temperature", 0.0),
                         top_p=cfg.get("top_p", 1.0), max_tokens=cfg.get("max_new_tokens", 64),

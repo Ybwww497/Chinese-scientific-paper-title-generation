@@ -28,5 +28,7 @@ activation_checkpointing: false        # 显存不够（OOM）时改成 true，�
 attn_implementation: sdpa
 logging_steps: 20
 save_strategy: epoch
+save_steps: 500
+resume_from_checkpoint: null
 save_total_limit: 2
 dataloader_num_workers: 2
