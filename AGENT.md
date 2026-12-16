@@ -42,7 +42,7 @@ A 的脚本已经按下面的接口写好，B、C 按这个实现，合入后就
 | 模块 / 文件 | 负责人 | 接口 |
 | --- | --- | --- |
 | `src/metric.py` | B | `rouge_l(pred: str, ref: str) -> float`；`corpus_rouge_l(preds: list[str], refs: list[str]) -> float`（平均值）。规则：全角转半角、删空白和标点、按字符算 LCS 的 F1，空预测记 0 |
-| `src/postprocess.py` | B | `clean_title(text: str) -> str`：取第一行非空文本，去掉“标题：”前缀和首尾引号书名号 |
+| `src/postprocess.py` | B | `clean_title(text: str) -> str`：取第一行非空文本，去掉“标题：”前缀；仅当一对引号或书名号包住整个标题时才去掉，`《易经》的商业伦理` 保持不变 |
 | `data/processed/{train,val}.jsonl` | B | 从 `data/raw/train.jsonl` 按 seed=42 随机切约 5% 作验证集，字段不变（id, abstract, title） |
 | `data/pref/pref_pairs.jsonl` | C | 每行 `{"id", "abstract", "chosen", "rejected"}`；只用训练集构造；chosen 的 ROUGE-L 高于 rejected，过滤分差太小的 |
 | `src/prompts.py` | A | 提示模板，训练和推理共用。C 用 Qwen 生成候选、做解码对比时也要用它，不要另写模板 |
@@ -56,7 +56,7 @@ python src/infer_vllm.py --config configs/infer_val.yaml \
     --set input_file=data/processed/train.jsonl --set adapter=outputs/qwen3b_lora_r16/adapter \
     --set n=8 --set temperature=0.8 --set top_p=0.95 --set run_name=pref_candidates \
     --set gpu_memory_utilization=0.3
-# 结果：outputs/preds/pref_candidates/preds.jsonl，每行有 candidates（8 个已清洗的候选）和 title（真实标题）
+# 结果：outputs/preds/pref_candidates/preds.jsonl，每行有 candidates（8 个已清洗的候选）、raw_candidates（模型原始输出）和 title（真实标题）
 # build_pref_data.py 读这个文件，用 metric.rouge_l 打分，输出 data/pref/pref_pairs.jsonl
 ```
 
