@@ -132,7 +132,7 @@ python src/build_pref_data.py --config configs/pref.yaml
 - 先用小数据跑通：`--set max_train_samples=200`、`--set max_samples=50`
 - Windows / 没有 vLLM 时用 HF 后端：`--set backend=hf`；beam search 也只能用 HF 后端（`--set num_beams=4`）
 - 显存不够时：训练加 `--set activation_checkpointing=true`；和别人共用显卡时推理加 `--set gpu_memory_utilization=0.3`
-- 推理结果在 `outputs/preds/<run_name>/`：`preds.jsonl`（每条的预测和候选）、`metrics.json`（验证集 ROUGE-L）
+- 推理结果在 `outputs/preds/<run_name>/`：`preds.jsonl`（每条的预测、候选和模型原始输出 `raw_candidates`）、`metrics.json`（验证集 ROUGE-L）
 
 ## 提交格式
 

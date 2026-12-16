@@ -146,7 +146,7 @@ def main():
         if not pred:
             pred, n_fallback = extractive_fallback(r["abstract"]), n_fallback + 1
         preds.append(pred)
-        out_rows.append({"id": r["id"], "pred": pred, "candidates": cleaned,
+        out_rows.append({"id": r["id"], "pred": pred, "candidates": cleaned, "raw_candidates": cands,
                          **({"title": r["title"]} if "title" in r else {})})
     logger.info("empty outputs replaced by extractive fallback: %d", n_fallback)
 
