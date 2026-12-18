@@ -1,0 +1,38 @@
+# Stage C: BART comparison model
+run_name: bart_base_chinese
+seed: 42
+
+# Use the shared local model path on the 4090 server, or replace with a model id.
+base_model: fnlp/bart-base-chinese
+train_file: data/processed/train.jsonl
+val_file: data/processed/val.jsonl
+output_dir: outputs
+max_train_samples: null
+max_val_samples: null
+
+source_prefix: ""
+max_source_tokens: 512
+max_target_tokens: 64
+
+generation_max_length: 64
+generation_num_beams: 4
+
+num_train_epochs: 3
+per_device_train_batch_size: 8
+per_device_eval_batch_size: 16
+gradient_accumulation_steps: 2
+learning_rate: 5.0e-5
+lr_scheduler_type: cosine
+warmup_ratio: 0.03
+weight_decay: 0.01
+bf16: true
+fp16: false
+gradient_checkpointing: false
+logging_steps: 50
+eval_strategy: epoch
+save_strategy: epoch
+save_total_limit: 2
+load_best_model_at_end: true
+metric_for_best_model: rouge_l_f1
+dataloader_num_workers: 2
+resume_from_checkpoint: null
