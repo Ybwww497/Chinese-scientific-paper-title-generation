@@ -1,6 +1,6 @@
 # C 阶段实验记录
 
-所有完整验证集结果使用 `data/processed/val.jsonl` 和项目统一的字符级 ROUGE-L F1。Qwen 推理使用 `outputs/qwen3b_lora_v1/adapter`，随机种子为 42。
+Qwen 完整验证集结果使用 `data/processed/val.jsonl` 和项目统一的字符级 ROUGE-L F1。Qwen 推理使用 `outputs/qwen3b_lora_v1/adapter`，随机种子为 42。
 
 ## Qwen 解码与模型对比
 
@@ -20,11 +20,11 @@ beam4 的评估范围为 200 条 smoke 样本，用于确认 HF 解码接口和�
 
 | 实验 | 训练样本数 | 验证样本数 | ROUGE-L F1 | 平均预测标题长度 |
 | --- | ---: | ---: | ---: | ---: |
-| BART 20k | 20,000 | 15,837 | 0.5678 | 31.97 |
+| BART 20k | 20,000 | 15,837 | 0.5678（旧标签，待重算） | 31.97 |
 
-运行配置可由 `configs/bart.yaml` 调整，完整训练命令需要把 `train_file` 覆盖为服务器上的 `data/processed/train_sft.jsonl`，并指定本地 BART 权重路径。
+旧分数使用分词后重新解码的标签。正式比较须按 ID 用原始验证标题重算。配置已对齐训练集、样本量、轮数和输入长度，其他运行参数以当时日志为准。
 
-## DPO 偏好数据
+## DPO 偏好数据（旧池统计，待重建）
 
 候选生成使用 Qwen3B LoRA、temperature=0.8、top_p=0.95，每篇摘要生成 8 个候选。候选来自 `data/processed/train_pref_pool.jsonl`，该数据池与 Qwen SFT 训练集分开。
 
@@ -38,3 +38,19 @@ beam4 的评估范围为 200 条 smoke 样本，用于确认 HF 解码接口和�
 - 所有输出行都满足 `ROUGE-L(chosen) > ROUGE-L(rejected)`
 
 偏好文件为 `data/pref/pref_pairs.jsonl`，统计文件为 `data/pref/pref_pairs.stats.json`。两者按仓库 `.gitignore` 作为本地数据产物保存。
+
+## 复核与交接
+
+在仓库根目录运行。先确认本地有原始划分、v1 适配器及预测文件。prepare_v1 会重建三个派生数据集，构造脚本会替换旧配对和统计，请先保留需要的旧版本。
+
+```bash
+python src/rescore_bart.py outputs/bart_v1_20k_retry/preds.jsonl
+python src/prepare_v1.py
+python src/build_pref_data.py --config configs/pref.yaml --set candidate_file=outputs/preds/pref_candidates_v1/preds.jsonl
+```
+
+旧候选来自同一轮划分时可复用。核对清洗池为 19,988 条、未覆盖数为 0，记录新统计。缺少旧候选时运行 `bash scripts/v1.sh full` 后用默认 pref.yaml 构造。A 需同步清洗池和新配对，使用 v1 适配器。先运行小样本联调，再开始正式训练。
+
+```bash
+python src/train_dpo.py --config configs/dpo.yaml --set max_train_samples=32 --set run_name=dpo_smoke_clean
+```

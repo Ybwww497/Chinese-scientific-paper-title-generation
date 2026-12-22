@@ -28,7 +28,7 @@
 
 ## 目录结构
 
-标 ✅ 的已写好（A 的部分，已在 CPU 迷你模型上跑通，尚未在 4090 上跑过真实数据），B 已跑完全量基线，C 待完成：
+A 已完成 v1 训练，B 已完成全量基线，C 的 BART 和偏好数据复核步骤见[实验记录](results/decoding_comparison.md)。
 
 ```
 title-generation/
@@ -114,7 +114,7 @@ python src/train_qwen_lora.py --config configs/qwen_lora.yaml
 python src/infer_vllm.py --config configs/infer_val.yaml \
     --set adapter=outputs/qwen3b_lora_r16/adapter --set run_name=val_lora_r16
 
-# 5. DPO（需要 C 的 data/pref/pref_pairs.jsonl）-> outputs/qwen3b_dpo/merged
+# 5. DPO（默认使用 v1 adapter、pref_pool_clean.jsonl 及重建后的 pref_pairs.jsonl，见实验记录）-> outputs/qwen3b_dpo/merged
 python src/train_dpo.py --config configs/dpo.yaml
 python src/infer_vllm.py --config configs/infer_val.yaml \
     --set base_model=outputs/qwen3b_dpo/merged --set run_name=val_dpo
@@ -123,7 +123,7 @@ python src/infer_vllm.py --config configs/infer_val.yaml \
 python src/infer_vllm.py --config configs/infer_test.yaml --set adapter=outputs/qwen3b_lora_r16/adapter
 python src/check_submission.py --sub submissions/submission_lora_r16.csv --test data/raw/test.jsonl
 
-# BART 对照组、偏好对构造（C，待完成）
+# BART 对照组、偏好对构造（C，使用 v1 划分）
 python src/train_bart.py --config configs/bart.yaml
 python src/build_pref_data.py --config configs/pref.yaml
 ```

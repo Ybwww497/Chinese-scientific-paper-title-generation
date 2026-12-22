@@ -4,7 +4,8 @@ run_name: qwen3b_dpo
 seed: 42
 
 base_model: Qwen/Qwen2.5-3B-Instruct
-sft_adapter: outputs/qwen3b_lora_r16/adapter   # 第一阶段 LoRA 适配器
+sft_adapter: outputs/qwen3b_lora_v1/adapter   # 第一阶段 LoRA 适配器
+clean_pool: data/processed/pref_pool_clean.jsonl
 pref_file: data/pref/pref_pairs.jsonl          # C 的 build_pref_data.py 输出：{"id","abstract","chosen","rejected"}
 output_dir: outputs
 max_train_samples: null

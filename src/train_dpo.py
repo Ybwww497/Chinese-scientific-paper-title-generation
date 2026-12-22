@@ -52,6 +52,22 @@ def main():
         tokenizer.pad_token = tokenizer.eos_token
 
     rows = read_jsonl(resolve(cfg["pref_file"]))
+    if cfg.get("clean_pool"):
+        from metric import rouge_l
+        pool = read_jsonl(resolve(cfg["clean_pool"]))
+        by_id = {str(r["id"]): r for r in pool}
+        if not pool or len(by_id) != len(pool):
+            raise ValueError("Empty clean pool or duplicate IDs")
+        seen = set()
+        for pair in rows:
+            key = str(pair["id"])
+            ref = by_id.get(key)
+            if not ref or key in seen or ref["abstract"] != pair["abstract"]:
+                raise ValueError(f"Duplicate or mismatched preference ID {key}")
+            seen.add(key)
+            gap = rouge_l(pair["chosen"], ref["title"]) - rouge_l(pair["rejected"], ref["title"])
+            if not pair["rejected"] or gap < 0.05:
+                raise ValueError(f"Invalid preference gap for {key}")
     rows = [r for r in rows if r.get("chosen") and r.get("rejected") and r["chosen"] != r["rejected"]]
     if cfg.get("max_train_samples"):
         rows = rows[: int(cfg["max_train_samples"])]

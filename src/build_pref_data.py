@@ -50,6 +50,8 @@ def main():
     if len(references) != len(reference_rows):
         raise ValueError("reference_file contains duplicate ids")
 
+    if cfg.get("require_full_pool") and not references:
+        raise ValueError("Empty preference pool")
     min_gap = float(cfg.get("min_score_gap", 0.05))
     min_candidates = int(cfg.get("min_candidates", 2))
     max_pairs = cfg.get("max_pairs")
@@ -73,11 +75,13 @@ def main():
         if reference is None:
             missing_references.append(row_id)
             continue
+        if "title" in row and row["title"] != reference["title"]:
+            raise ValueError(f"Candidate/reference title mismatch for {row_id}")
         candidates = _unique_titles(row.get("candidates", []))
         if len(candidates) < min_candidates:
             counts["too_few_candidates"] += 1
             continue
-        reference_title = clean_title(str(reference.get("title", "")))
+        reference_title = reference.get("title", "")
         if not reference_title:
             counts["empty_reference"] += 1
             continue
@@ -102,6 +106,9 @@ def main():
         if max_pairs is not None and len(pairs) >= max_pairs:
             break
 
+    uncovered = references.keys() - seen_ids
+    if cfg.get("require_full_pool") and max_pairs is None and uncovered:
+        raise ValueError(f"Missing candidates for {len(uncovered)} clean pool ids")
     if missing_references:
         logger.warning("candidate ids missing from reference file: %d", len(missing_references))
     if not pairs:
@@ -112,6 +119,8 @@ def main():
     stats = {
         "candidate_rows": len(candidate_rows),
         "reference_rows": len(reference_rows),
+        "outside_pool": len(missing_references),
+        "unseen_pool_ids": len(uncovered),
         "written_pairs": len(pairs),
         "min_score_gap": min_gap,
         "min_candidates": min_candidates,

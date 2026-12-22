@@ -1,9 +1,11 @@
 # Stage C: construct DPO preference pairs from training-set candidates
 run_name: build_pref_data
 seed: 42
-candidate_file: outputs/preds/pref_candidates_v1/preds.jsonl
-reference_file: data/processed/train_pref_pool.jsonl
+candidate_file: outputs/preds/pref_candidates/preds.jsonl
+reference_file: data/processed/pref_pool_clean.jsonl
 output_file: data/pref/pref_pairs.jsonl
 min_candidates: 2
 min_score_gap: 0.05
 max_pairs: null
+
+require_full_pool: true

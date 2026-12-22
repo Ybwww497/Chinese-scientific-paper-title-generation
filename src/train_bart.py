@@ -99,7 +99,7 @@ def _prediction_ids(predictions):
     return np.asarray(predictions)
 
 
-def _decode_predictions(tokenizer, predictions, labels):
+def _decode_predictions(tokenizer, predictions):
     prediction_ids = _prediction_ids(predictions)
     if prediction_ids.ndim == 3:
         prediction_ids = prediction_ids.argmax(axis=-1)
@@ -109,15 +109,9 @@ def _decode_predictions(tokenizer, predictions, labels):
         tokenizer.pad_token_id,
         prediction_ids,
     )
-    label_ids = np.asarray(labels, dtype=np.int64).copy()
-    label_ids[label_ids < 0] = tokenizer.pad_token_id
-    decoded_predictions = [clean_title(text) for text in tokenizer.batch_decode(
+    return [clean_title(text) for text in tokenizer.batch_decode(
         prediction_ids, skip_special_tokens=True
     )]
-    decoded_labels = [clean_title(text) for text in tokenizer.batch_decode(
-        label_ids, skip_special_tokens=True
-    )]
-    return decoded_predictions, decoded_labels
 
 
 def main():
@@ -172,11 +166,13 @@ def main():
         pad_to_multiple_of=8 if cfg.get("bf16", True) else None,
     )
 
+    if val_ds.skipped:
+        raise ValueError("Validation rows were skipped; check abstracts and titles")
+    references = [row["title"] for row in val_rows]
+
     def compute_metrics(eval_prediction):
-        predictions, labels = _decode_predictions(
-            tokenizer, eval_prediction.predictions, eval_prediction.label_ids
-        )
-        return {"rouge_l_f1": corpus_rouge_l(predictions, labels)}
+        predictions = _decode_predictions(tokenizer, eval_prediction.predictions)
+        return {"rouge_l_f1": corpus_rouge_l(predictions, references)}
 
     steps_per_epoch = max(1, (len(train_ds) + int(cfg["per_device_train_batch_size"]) * int(cfg["gradient_accumulation_steps"]) - 1) // (int(cfg["per_device_train_batch_size"]) * int(cfg["gradient_accumulation_steps"])))
     total_steps = max(1, int(steps_per_epoch * float(cfg["num_train_epochs"])))
@@ -230,9 +226,7 @@ def main():
 
     with ResourceTimer(logger, "validation generation"):
         prediction = trainer.predict(val_ds, metric_key_prefix="test")
-    predictions, references = _decode_predictions(
-        tokenizer, prediction.predictions, prediction.label_ids
-    )
+    predictions = _decode_predictions(tokenizer, prediction.predictions)
     score = corpus_rouge_l(predictions, references)
     fallback = sum(not bool(prediction.strip()) for prediction in predictions)
     metrics = {
