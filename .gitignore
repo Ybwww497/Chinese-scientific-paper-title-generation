@@ -29,3 +29,5 @@ __pycache__/
 /envs/
 /models/
 /hf_cache/
+
+logs/*.log
